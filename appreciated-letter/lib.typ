@@ -7,6 +7,9 @@
   // The letter's recipient, which is displayed close to the top.
   recipient: none,
 
+  // The place, displayed to the right.
+  place: none,
+
   // The date, displayed to the right.
   date: none,
 
@@ -14,47 +17,51 @@
   subject: none,
 
   // The name with which the letter closes.
-  name: none,
+  signatory: none,
 
   // The letter's content.
   body
 ) = {
-  // Configure page and text properties.
-  set page(margin: (top: 2cm))
-  set text(font: "PT Sans")
+  set document(title: subject) if subject != none
+  set document(date: date) if type(date) == datetime
+  set page(
+    header-ascent: 8pt,
+    header: context if here().page() == 1 { text(size: 9pt, sender) },
+  )
+  set text(font: "PT Sans", size: 11pt)
 
-  // Display sender at top of page. If there's no sender
-  // add some hidden text to keep the same spacing.
-  text(9pt, if sender == none {
-    hide("a")
-  } else {
-    sender
-  })
+  show title: set text(size: 11pt)
+  show title: set block(below: auto, inset: (right: 10%))
 
-  v(1.8cm)
+  v(2cm)
 
-  // Display recipient.
   recipient
 
   v(0.5cm)
 
-  // Display date. If there's no date add some hidden
-  // text to keep the same spacing.
-  align(right, if date != none {
-    date
+  let dateline = (
+    place,
+    if type(date) == datetime {
+      date.display("[month repr:long] [day padding:none], [year]")
+    } else {
+      date
+    },
+  ).filter(part => part != none).join(", ")
+
+  align(right, if dateline != none {
+    dateline
   } else {
-    hide("a")
+    // If there's no place or date, add some hidden text to keep the same spacing.
+    hide(" ")
   })
 
   v(2cm)
 
-  // Add the subject line, if any.
   if subject != none {
-    pad(right: 10%, strong(subject))
+    title()
   }
 
-  // Add body and name.
   body
   v(1.25cm)
-  name
+  signatory
 }
